@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical AI Agent Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <h1>🏥 Medical AI Agent Dashboard</h1>
+            <p>Real-time visualization of patient subagent activities and medical analysis workflows</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard">
+            <!-- System Status Panel -->
+            <div class="system-status">
+                <h2 class="section-title">📊 System Status</h2>
+                <div id="systemStatus">
+                    <div class="status-item">
+                        <span class="status-label">System Status</span>
+                        <span class="status-value status-pending">Loading...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Active Agents</span>
+                        <span class="status-value status-pending">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Pending Actions</span>
+                        <span class="status-value status-pending">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Last Updated</span>
+                        <span class="status-value status-pending">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Workflow Visualization -->
+            <div class="agent-visualization">
+                <h2 class="section-title">🔄 Agent Processing Flow</h2>
+                <p class="text-center text-muted">Step-by-step visualization of patient data processing workflow</p>
+                <div class="agent-flow" id="agentFlow">
+                    <!-- Dynamically populated by JavaScript -->
+                </div>
+                <div class="text-center" style="margin-top: 20px;">
+                    <label class="tooltip" data-tooltip="Enable automatic dashboard updates every 5 seconds">
+                        <input type="checkbox" id="autoRefreshToggle" checked> 
+                        Auto-refresh
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Agents Panel -->
+        <div class="active-agents">
+            <h2 class="section-title">🤖 Active Patient Subagents</h2>
+            <p class="text-center text-muted">Currently running subagents and their tool statuses</p>
+            <div class="agents-grid" id="activeAgents">
+                <!-- Dynamically populated by JavaScript -->
+                <div class="text-center text-muted">Loading active agents...</div>
+            </div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="activity-timeline">
+            <h2 class="section-title">📈 Activity Timeline</h2>
+            <p class="text-center text-muted">Real-time log of system events and agent activities</p>
+            <div class="timeline" id="activityTimeline">
+                <!-- Dynamically populated by JavaScript -->
+                <div class="timeline-item">
+                    <div class="timeline-time">System startup</div>
+                    <div class="timeline-event">Dashboard Initialized</div>
+                    <div class="timeline-details">Medical AI Agent Dashboard started successfully</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div class="controls">
+            <h2 class="section-title">🎛️ Dashboard Controls</h2>
+            <div class="control-buttons">
+                <button class="btn btn-primary" id="refreshBtn" data-tooltip="Refresh all dashboard data">
+                    🔄 Refresh Dashboard
+                </button>
+                <button class="btn btn-success" id="createTestPatientBtn" data-tooltip="Create a test patient for demonstration">
+                    👤 Create Test Patient
+                </button>
+                <button class="btn btn-warning" id="triggerTestBtn" data-tooltip="Trigger test processing with sample medical data">
+                    🧪 Trigger Test Processing
+                </button>
+                <button class="btn btn-danger" id="clearTimelineBtn" data-tooltip="Clear the activity timeline">
+                    🗑️ Clear Timeline
+                </button>
+            </div>
+            
+            <!-- System Information -->
+            <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px; text-align: center;">
+                <h3>🩺 Medical AI Features</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                    <div class="feature-item">
+                        <strong>🧪 Test Request Tools</strong>
+                        <p>Hepatitis & blood test ordering with clinical decision prompts</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>🧠 AI Diagnosis Tool</strong>
+                        <p>Differential diagnosis with probability estimates and risk assessment</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>📧 Notification System</strong>
+                        <p>Multi-channel alerts with urgency-based routing</p>
+                    </div>
+                    <div class="feature-item">
+                        <strong>💾 Database Access</strong>
+                        <p>Medical data validation, trends analysis, and audit logging</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Connection Status Indicator -->
+    <div id="connectionStatus" style="position: fixed; top: 20px; right: 20px; padding: 10px 15px; border-radius: 20px; background: #4CAF50; color: white; font-weight: 500; z-index: 1000; display: none;">
+        🟢 Connected
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999; display: none;">
+        <div style="text-align: center;">
+            <div class="loading"></div>
+            <p style="margin-top: 15px; color: #666;">Processing request...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="margin-top: 50px; padding: 30px 0; text-align: center; color: #666; border-top: 1px solid #eee;">
+        <div class="container">
+            <p><strong>Medical AI Agent System</strong> - Advanced healthcare automation with intelligent patient subagents</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">
+                🔬 Features 4 specialized tools | 🤖 Automatic agent management | 📊 Real-time monitoring | 🛡️ HIPAA-compliant data handling
+            </p>
+            <p style="margin-top: 10px; font-size: 0.8rem; color: #999;">
+                Built with FastAPI, SQLAlchemy, and advanced AI medical prompts | Version 1.0.0
+            </p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', path='/js/dashboard.js') }}"></script>
+    
+    <script>
+        // Additional page-specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add tooltips functionality
+            document.querySelectorAll('[data-tooltip]').forEach(element => {
+                element.classList.add('tooltip');
+            });
+            
+            // Show connection status
+            const connectionStatus = document.getElementById('connectionStatus');
+            connectionStatus.style.display = 'block';
+            setTimeout(() => {
+                connectionStatus.style.display = 'none';
+            }, 3000);
+            
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey || e.metaKey) {
+                    switch(e.key) {
+                        case 'r':
+                            e.preventDefault();
+                            document.getElementById('refreshBtn')?.click();
+                            break;
+                        case 't':
+                            e.preventDefault();
+                            document.getElementById('createTestPatientBtn')?.click();
+                            break;
+                    }
+                }
+            });
+            
+            // Add loading states to buttons
+            document.querySelectorAll('.btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    if (!this.disabled) {
+                        this.style.position = 'relative';
+                        this.style.overflow = 'hidden';
+                    }
+                });
+            });
+        });
+        
+        // Global error handler
+        window.addEventListener('error', function(e) {
+            console.error('Global error:', e);
+        });
+        
+        // Service worker registration for offline functionality
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(registration => console.log('SW registered'))
+                .catch(error => console.log('SW registration failed'));
+        }
+    </script>
+</body>
+</html>
